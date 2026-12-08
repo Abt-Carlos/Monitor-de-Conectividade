@@ -1,6 +1,6 @@
 import socket
 import time
-
+from datetime import datetime
 
 def verificar_site(endereco, porta = 443):
     try:
@@ -25,11 +25,16 @@ intervalo = 10
 while True:
     for site in sites:
         ativo, tempo_ms = verificar_site(site)
+        agora = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
         if ativo:
-            print(f'O endereço {site} está no ar, com atraso de {tempo_ms:.1f}')
+            status = 'Online'
+            latencia = f'{tempo_ms:.1f}'
         else:
-            print(f'O endereço {site} está inativo')
-
+            status = 'Offline'
+            latencia = 'N/A'
+        linha = f'Data/Hora: {agora}; Site: {site}; Status: {status}; Latência: {latencia}ms\n'
+        with open('historico.csv', mode='a', encoding='utf-8') as arquivo:
+            arquivo.write(linha)
 
     print(f'Aguardando {intervalo} segundos...')
     time.sleep(intervalo)
