@@ -65,12 +65,3 @@ Cada verificação gera uma nova linha no arquivo local `historico.csv`:
 ```text
 Data/Hora: 08-12-2026 17:30:00; Site: google.com; Status: Online; Latência: 25.4ms
 ```
-
----
-
-## 👨‍💻 Aprendizados e Evolução
-
-1. Conexões de rede em nível de transporte usando o módulo `socket`.
-2. Tratamento de exceções e erros de rede com blocos `try/except`.
-3. Sanitização de entradas do usuário usando o método `.strip()`.
-4. Boas práticas de controle de versão com Git e arquivos de exclusão `.gitignore`.
