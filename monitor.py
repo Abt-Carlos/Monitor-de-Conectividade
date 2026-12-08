@@ -1,6 +1,5 @@
 import socket
-import time as time
-
+import time
 
 
 def verificar_site(endereco, porta = 443):
@@ -21,13 +20,19 @@ print('Monitor de Conectividade')
 print('')
 
 sites = ['google.com', 'github.com', 'site.invalid']
+intervalo = 10
 
-for site in sites:
-    ativo, tempo_ms = verificar_site(site)
-    if ativo:
-        print(f'O endereço {site} está no ar, com atraso de {tempo_ms:.1f}')
-    else:
-        print(f'O endereço {site} está inativo')
+while True:
+    for site in sites:
+        ativo, tempo_ms = verificar_site(site)
+        if ativo:
+            print(f'O endereço {site} está no ar, com atraso de {tempo_ms:.1f}')
+        else:
+            print(f'O endereço {site} está inativo')
+
+
+    print(f'Aguardando {intervalo} segundos...')
+    time.sleep(intervalo)
 
 
 
