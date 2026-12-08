@@ -7,11 +7,18 @@ def verificar_site(endereco, porta = 443):
     except OSError:
         return False
 
-site = input('Digite o site desejado: ')
-resultado = verificar_site(site)
+print('Monitor de Conectividade')
+print('')
 
-if resultado:
-    print(f'O endereço {site} está no ar')
+sites = ['google.com', 'github.com', 'site.invalid']
 
-else:
-    print(f'O endereço {site} está inativo')
+for site in sites:
+    resultado = verificar_site(site)
+    if resultado:
+        print(f'O endereço {site} está no ar')
+    else:
+        print(f'O endereço {site} está inativo')
+
+
+
+
