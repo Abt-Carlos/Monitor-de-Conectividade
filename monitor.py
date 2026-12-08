@@ -1,13 +1,17 @@
 import socket
 
-print('Monitor de Conectividade')
+def verificar_site(endereco, porta = 443):
+    try:
+        socket.create_connection((endereco, porta), timeout=3)
+        return True
+    except OSError:
+        return False
 
-endereco = 'siteinexistente123.com' 
-porta = 443
+site = input('Digite o site desejado: ')
+resultado = verificar_site(site)
 
-try:
-    socket.create_connection((endereco, porta), timeout=3)
-    print(f'{endereco} está no ar.')
+if resultado:
+    print(f'O endereço {site} está no ar')
 
-except OSError:
-    print(f'{endereco} está fora do ar.')
+else:
+    print(f'O endereço {site} está inativo')
