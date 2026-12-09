@@ -1,6 +1,10 @@
 import socket
 import time
+import csv
+import os
 from datetime import datetime
+
+ARQUIVO = 'historico.csv'
 
 def verificar_site(endereco, porta = 443):
     try:
@@ -14,19 +18,26 @@ def verificar_site(endereco, porta = 443):
     except OSError:
         return (False, None)
 
+
+
 def registrar(site, ativo, tempo_ms):
     agora = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
+
     if ativo:
         status = 'Online'
         latencia = f'{tempo_ms:.1f}'
     else:
         status = 'Offline'
-        latencia = 'N/A '
-    linha = f'Data/Hora: {agora}; Site: {site}; Status: {status}; Latência: {latencia}ms\n'
-    with open('historico.csv', mode='a', encoding='utf-8') as arquivo:
-        arquivo.write(linha)
+        latencia = ''
+    arquivo_existe = os.path.exists(ARQUIVO)
 
+    with open(ARQUIVO, mode='a', newline='', encoding='utf-8') as arquivo:
+        escritor = csv.writer(arquivo, delimiter=';')
 
+        if not arquivo_existe:
+            escritor.writerow(['data_hora', 'site', 'status', 'latencia_ms'])
+
+        escritor.writerow([agora, site, status, latencia])
 
 
 print('Monitor de Conectividade')
