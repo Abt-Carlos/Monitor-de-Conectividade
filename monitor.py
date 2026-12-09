@@ -70,7 +70,12 @@ if opcao == '1':
         for site in sites:
             ativo, tempo_ms = verificar_site(site)
             registrar(site, ativo, tempo_ms)
-
+            if ativo:
+                print(f'Site {site:<15} está ativo, latência: {tempo_ms:.1f}ms. ' )
+            else:
+                print(f'Site {site:<15} não está respondendo. ')
+        
+        print('')
         print(f'Aguardando {intervalo} segundos...')
         time.sleep(intervalo)
 elif opcao == '2':
