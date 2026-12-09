@@ -2,9 +2,23 @@ import socket
 import time
 import csv
 import os
+from urllib.parse import urlparse
 from datetime import datetime
 
 ARQUIVO = 'historico.csv'
+
+def limpar_endereco(texto):
+    texto = texto.strip()
+
+    if not texto:
+        return None
+
+    if '://' not in texto:
+        texto = 'https://' + texto
+
+    partes = urlparse(texto)
+    return partes.hostname
+
 
 def verificar_site(endereco, porta = 443):
     try:
@@ -60,13 +74,21 @@ if opcao == '1':
         print(f'Aguardando {intervalo} segundos...')
         time.sleep(intervalo)
 elif opcao == '2':
-    site = input('Digite o endereço desejado (ex: google.com): ').strip()
-    ativo, tempo_ms = verificar_site(site)
-    registrar(site, ativo, tempo_ms)
+    entrada = input('Cole o link desejado ou digite o endereço (ex: google.com): ')
+    site = limpar_endereco(entrada)
 
-    if ativo:
-        print(f'O site {site} está online, com atraso de {tempo_ms:.1f} ms.')
+    if site is None:
+        print('Endereço Inválido. ')
+
     else:
-        print(f'O site {site} está inativo/offline.')
+        ativo, tempo_ms = verificar_site(site)
+        registrar(site, ativo, tempo_ms)
+
+        if ativo:
+            print(f'O site {site} está online, com atraso de {tempo_ms:.1f} ms')
+        else:
+            print(f'O site {site} está inativo/offline')
+
+   
 else:
     print('Opção inválida')
