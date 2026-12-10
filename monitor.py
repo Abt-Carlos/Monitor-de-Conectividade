@@ -28,8 +28,6 @@ def verificar_site(endereco, porta = 443):
     except OSError:
         return (False, None)
 
-
-
 def registrar(site, ativo, tempo_ms):
     agora = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
 
