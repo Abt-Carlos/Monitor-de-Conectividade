@@ -1,76 +1,62 @@
 # Monitor de Conectividade
 
-Programa em Python que verifica se sites e servidores estão acessíveis, mede o tempo de conexão e registra cada medição em um arquivo CSV. Útil para acompanhar a estabilidade de uma conexão ou de um serviço e identificar quedas e lentidão.
+Programa em Python com interface gráfica (`tkinter`) que verifica se sites, IPs e servidores estão acessíveis, mede o tempo de conexão (latência) e registra cada medição em histórico CSV, com opção de gerar um relatório `.txt` ao final da sessão. Útil para acompanhar a estabilidade da conexão ou de serviços e identificar quedas e lentidão.
 
 ## Funcionalidades
 
-- Verificação automática de uma lista de sites, repetida em intervalos configuráveis
-- Teste contínuo de um site específico, aceitando tanto o endereço (`google.com`) quanto um link completo (`https://github.com/usuario`)
-- Registro de cada medição (data, site, status e latência) em `historico.csv`
-- Encerramento do teste a qualquer momento com a tecla **C**
-- Ao final de cada teste, opção de voltar ao menu ou fechar o programa
+- **Diagnóstico rápido** de uma lista de destinos padrão (`1.1.1.1`, `8.8.8.8`, `google.com`, `github.com`) com resumo final do status da conexão
+- **Monitoramento contínuo de um link ou endereço específico**, aceitando domínio simples (`google.com`), IP ou URL completa (`https://www.youtube.com/watch?v=...`)
+- **Limpeza automática de endereços** (`urlparse`) para extrair o host antes de abrir a conexão na porta `443`
+- **Interface não bloqueante** usando `threading`, `threading.Event` e `janela.after()`, permitindo interromper o monitoramento a qualquer momento pelo botão **Parar**
+- **Registro contínuo** de cada verificação em `historico.csv` via `monitor.py`
+- **Exportação opcional de relatório em `.txt`** (`relatorio_sessao.txt`) ao final da execução quando a caixa **"Gerar relatório (.txt) ao final"** está marcada
 
 ## Como executar
 
 1. Instale o [Python 3](https://www.python.org/downloads/) (desenvolvido e testado com Python 3.11)
 2. Baixe o projeto:
-   ```
+   ```bash
    git clone https://github.com/Abt-Carlos/Monitor-de-Conectividade.git
    cd Monitor-de-Conectividade
    ```
-3. Execute o programa em um terminal (PowerShell, CMD ou o terminal do VS Code):
-   ```
-   python monitor.py
+3. Execute a interface gráfica em um terminal (PowerShell, CMD ou terminal do VS Code):
+   ```bash
+   python interface.py
    ```
 
 Não é necessário instalar nenhuma biblioteca externa.
 
 ## Como usar
 
-Ao iniciar, escolha o tipo de teste:
+1. **Diagnóstico rápido:** clique em **Diagnostico rápido** para testar os destinos padrão e ver o resumo na área de resultados.
+2. **Link ou endereço específico:** cole uma URL ou digite um domínio/IP no campo de texto e clique em **Verificar**. O monitoramento roda em ciclo (com intervalo de 1 segundo entre checagens) até você clicar em **Parar**.
+3. **Relatório da sessão:** marque **Gerar relatório (.txt) ao final** antes de iniciar caso queira salvar um resumo da sessão em `relatorio_sessao.txt`.
 
-- **1**: verificação automática dos sites da lista, repetida a cada 10 segundos
-- **2**: medição contínua de um site à sua escolha, atualizada a cada 2 segundos
+## Exemplo de saída na interface
 
-Pressione **C** para encerrar o teste. Em seguida, **S** volta ao menu e **N** fecha o programa.
-
-## Exemplo de uso
-
-```
-O site google.com      está ativo, latência: 63.3 ms.
-O site github.com      está ativo, latência: 59.7 ms.
-O site instagram.com   está ativo, latência: 27.9 ms.
-O site twitch.tv       está ativo, latência: 32.5 ms.
-O site x.com           está ativo, latência: 30.5 ms.
-
-Próxima verificação em 10 segundos. Pressione "c" para encerrar.
+```text
+https://www.youtube.com/watch?v=E2vONfzoyRI online, latência: 84.0 ms
+https://www.youtube.com/watch?v=E2vONfzoyRI online, latência: 83.9 ms
+https://www.youtube.com/watch?v=E2vONfzoyRI online, latência: 18.3 ms
+Verificação parada.
+Relatório salvo em: relatorio_sessao.txt
 ```
 
-## Histórico das medições
+## Histórico e relatórios
 
-Cada medição é salva em `historico.csv`, separada por ponto e vírgula, que abre direto no Excel:
+- **Histórico contínuo (`historico.csv`):** cada verificação é registrada por meio do `monitor.py` com data/hora, destino, status e latência em milissegundos (quando aplicável).
+- **Relatório da sessão (`relatorio_sessao.txt`):** gerado quando a opção está marcada e há itens na sessão, listando cada destino testado com status (`ONLINE` ou `OFFLINE`) e latência.
 
-```
-data_hora;site;status;latencia_ms
-09-12-2026 22:49:34;google.com;Online;63.3
-09-12-2026 22:49:34;github.com;Online;59.7
-09-12-2026 22:49:35;instagram.com;Online;27.9
-09-12-2026 22:49:35;twitch.tv;Online;32.5
-09-12-2026 22:49:35;x.com;Online;30.5
-
-```
-
-Quando o site não responde, a latência fica em branco.
+Arquivos gerados localmente como `historico.csv`, `relatorio_sessao.txt` e `__pycache__/` ficam ignorados no `.gitignore`.
 
 ## Observações
 
-- O programa mede o tempo de **conexão com o servidor**, e não o carregamento de uma página. Se o servidor estiver no ar e a página específica der erro, o resultado continua sendo "Online".
-- Ao colar um link completo, o programa testa apenas o servidor (domínio) do link.
-- O encerramento por tecla usa a biblioteca `msvcrt`, disponível apenas no **Windows**.
+- O programa mede o tempo de **conexão TCP** (porta `443`), e não o carregamento completo de uma página HTTP.
+- Ao informar um link completo, o programa extrai e testa o servidor/domínio correspondente.
 
 ## Tecnologias
 
-Python 3, usando apenas a biblioteca padrão: `socket`, `time`, `csv`, `os`, `datetime`, `urllib` e `msvcrt`.
+Python 3, utilizando apenas a biblioteca padrão: `tkinter` (`ttk`), `threading`, `time`, `socket`, `urllib.parse`, `csv`, `os` e `datetime`.
 
 ## Autor
 
