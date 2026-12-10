@@ -27,7 +27,7 @@ botao_verificar.pack(side='left')
 quadro_resultado = ttk.Frame(janela)
 quadro_resultado.pack(fill='both', expand=True, padx=10, pady=10)
 
-caixa_resultado = tk.Text(quadro_resultado, height=15, state='disabled')
+caixa_resultado = tk.Text(quadro_resultado, height=15, state='disabled', font=('Consolas', 10))
 barra = ttk.Scrollbar(quadro_resultado)
 
 caixa_resultado.configure(yscrollcommand=barra.set)
@@ -44,6 +44,59 @@ check_relatorio.pack()
 
 botao_parar = ttk.Button(janela, text='Parar', state='disabled')
 botao_parar.pack(pady=10)
+
+def escrever(texto):
+    caixa_resultado.configure(state='normal')
+    caixa_resultado.insert('end', texto + '\n')
+    caixa_resultado.see('end')
+    caixa_resultado.configure(state='disabled')
+
+def limpar_resultado():
+    caixa_resultado.configure(state='normal')
+    caixa_resultado.delete('1.0', 'end')
+    caixa_resultado.configure(state='disabled')
+
+DESTINOS = ['1.1.1.1', '8.8.8.8', 'google.com', 'github.com']
+sessao = []
+
+def executar_diagnostico():
+    limpar_resultado()
+    sessao.clear()
+    botao_diagnostico.configure(state='disabled')
+    botao_verificar.configure(state='disabled')
+
+    falhas = []
+
+    for destino in DESTINOS:
+        ativo, tempo_ms = monitor.verificar_site(destino)
+        monitor.registrar(destino, ativo, tempo_ms)
+        sessao.append((destino, ativo, tempo_ms))
+
+        if ativo:
+            escrever(f'{destino:<15} online, latência: {tempo_ms:.1f} ms')
+        else:
+            escrever(f'{destino:<15} não está respondendo')
+            falhas.append(destino)
+
+        janela.update()
+
+    escrever('')
+
+    if not falhas:
+        escrever('Todos os destinos responderam. Conexão OK.')
+    elif len(falhas) == len(DESTINOS):
+        escrever('Nenhum destino respondeu. Verifique sua conexão (Wi-Fi, cabo ou roteador).')
+    else:
+        lista = ', '.join(falhas)
+        escrever(f'Conexão OK. Falha apenas em: {lista}')
+
+    escrever('')
+    escrever('Verificação finalizada.')
+
+    botao_diagnostico.configure(state='normal')
+    botao_verificar.configure(state='normal')  
+
+botao_diagnostico.configure(command=executar_diagnostico)
 
 janela.mainloop()
 
