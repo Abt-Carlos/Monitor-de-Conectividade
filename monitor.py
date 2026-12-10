@@ -12,6 +12,8 @@ except ImportError:
 
 
 ARQUIVO = 'historico.csv'
+sites = ['google.com', 'github.com', 'instagram.com', 'twitch.tv', 'x.com']
+intervalo = 10
 
 
 def verificar_site(endereco, porta = 443):
@@ -100,81 +102,80 @@ def perguntar_sim_nao(pergunta):
         if tecla == 'n':
             return False
 
-    
+def menu_terminal():
+    print('Monitor de Conectividade')
+    print('')
 
-print('Monitor de Conectividade')
-print('')
+    while True:
+        print('Tecle 1 para verificação automática.')
+        print('Tecle 2 para verificar um site específico.')
+        opcao = input('Escolha uma opção: ').strip()
 
-sites = ['google.com', 'github.com', 'instagram.com', 'twitch.tv', 'x.com']
-intervalo = 10
+        if opcao == '1':
+            aguardar_inicio()
 
-while True:
-    print('Tecle 1 para verificação automática.')
-    print('Tecle 2 para verificar um site específico.')
-    opcao = input('Escolha uma opção: ').strip()
+            encerrar = False
 
-    if opcao == '1':
-        aguardar_inicio()
+            while not encerrar:
+                for site in sites:
+                    ativo, tempo_ms = verificar_site(site)
+                    registrar(site, ativo, tempo_ms)
+                    
+                    if ativo:
+                        print(f'O site {site:<15} está ativo, latência: {tempo_ms:.1f} ms.' )
+                    else:
+                        print(f'O site {site:<15} não está respondendo.')
 
-        encerrar = False
+                    if ler_tecla() == 'c':
+                        encerrar = True
+                        break
 
-        while not encerrar:
-            for site in sites:
+                if not encerrar:
+                    print('')
+                    print(f'Aguardando {intervalo} segundos...')
+                    print('')
+
+                    if esperar(intervalo) == 'c':
+                        encerrar = True
+
+            
+        elif opcao == '2':
+            entrada = input('Cole o link desejado ou digite o endereço (ex: google.com):')
+            site = limpar_endereco(entrada)
+
+            if site is None:
+                print('Endereço inválido.')
+                continue
+
+            aguardar_inicio()
+
+            while True:
                 ativo, tempo_ms = verificar_site(site)
                 registrar(site, ativo, tempo_ms)
-                
-                if ativo:
-                    print(f'O site {site:<15} está ativo, latência: {tempo_ms:.1f} ms.' )
-                else:
-                    print(f'O site {site:<15} não está respondendo.')
 
-                if ler_tecla() == 'c':
-                    encerrar = True
+                if ativo:
+                    print(f'O site {site} está ativo, com atraso de {tempo_ms:.1f} ms')
+                else:
+                    print(f'O site {site} está inativo/offline')
+
+                if esperar(2) == 'c':
                     break
 
-            if not encerrar:
-                print('')
-                print(f'Aguardando {intervalo} segundos...')
-                print('')
-
-                if esperar(intervalo) == 'c':
-                    encerrar = True
-
-         
-    elif opcao == '2':
-        entrada = input('Cole o link desejado ou digite o endereço (ex: google.com):')
-        site = limpar_endereco(entrada)
-
-        if site is None:
-            print('Endereço inválido.')
+        else:
+            print('Opção inválida')
             continue
 
-        aguardar_inicio()
+        print('')
+        print('Teste finalizado.')
 
-        while True:
-            ativo, tempo_ms = verificar_site(site)
-            registrar(site, ativo, tempo_ms)
+        refazer = perguntar_sim_nao(
+            'Escolha:\nVoltar ao menu (s)\nFechar o programa (n).'
+        )
 
-            if ativo:
-                print(f'O site {site} está ativo, com atraso de {tempo_ms:.1f} ms')
-            else:
-                print(f'O site {site} está inativo/offline')
-
-            if esperar(2) == 'c':
-                break
-
-    else:
-        print('Opção inválida')
-        continue
-
-    print('')
-    print('Teste finalizado.')
-
-    refazer = perguntar_sim_nao(
-        'Escolha:\nVoltar ao menu (s)\nFechar o programa (n).'
-    )
-
-    if not refazer:
-        break
+        if not refazer:
+            break
 
     print('Programa Encerrado.')
+
+if __name__ == '__main__':
+    menu_terminal()
