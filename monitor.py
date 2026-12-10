@@ -16,10 +16,26 @@ sites = ['google.com', 'github.com', 'instagram.com', 'twitch.tv', 'x.com']
 intervalo = 10
 
 
-def verificar_site(endereco, porta = 443):
+def limpar_endereco(texto):
+    texto = texto.strip()
+
+    if not texto:
+        return None
+
+    if '://' not in texto:
+        texto = 'https://' + texto
+
+    partes = urlparse(texto)
+    return partes.hostname
+
+
+def verificar_site(endereco, porta=443):
+    host = limpar_endereco(endereco)
+    if not host:
+        return (False, None)
     try:
         inicio = time.perf_counter()
-        with socket.create_connection((endereco, porta), timeout=3):
+        with socket.create_connection((host, porta), timeout=3):
             fim = time.perf_counter()
 
         tempo_ms = (fim - inicio) * 1000
@@ -46,18 +62,6 @@ def registrar(site, ativo, tempo_ms):
             escritor.writerow(['data_hora', 'site', 'status', 'latencia_ms'])
 
         escritor.writerow([agora, site, status, latencia])
-
-def limpar_endereco(texto):
-    texto = texto.strip()
-
-    if not texto:
-        return None
-
-    if '://' not in texto:
-        texto = 'https://' + texto
-
-    partes = urlparse(texto)
-    return partes.hostname
 
 def ler_tecla():
     if msvcrt and msvcrt.kbhit():

@@ -1,2 +1,4 @@
 historico.*csv
 __pycache__/
+relatorio_sessao.txt
+relatorio_*.txt

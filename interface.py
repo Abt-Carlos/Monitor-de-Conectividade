@@ -1,6 +1,8 @@
 import tkinter as tk
 from tkinter import ttk
 import monitor
+import threading
+import time
 
 janela = tk.Tk()
 janela.title('Monitor de Conectividade')
@@ -58,6 +60,7 @@ def limpar_resultado():
 
 DESTINOS = ['1.1.1.1', '8.8.8.8', 'google.com', 'github.com']
 sessao = []
+parar_verificacao = threading.Event()
 
 def executar_diagnostico():
     limpar_resultado()
@@ -93,10 +96,88 @@ def executar_diagnostico():
     escrever('')
     escrever('Verificação finalizada.')
 
+    arquivo_gerado = gerar_relatorio_txt()
+    if arquivo_gerado:
+        escrever(f'Relatório salvo em: {arquivo_gerado}')
+
     botao_diagnostico.configure(state='normal')
     botao_verificar.configure(state='normal')  
 
+def parar_loop():
+    parar_verificacao.set()
+    botao_parar.configure(state='disabled')
+
+def iniciar_verificacao_link():
+    destino = entrada_link.get().strip()
+    if not destino:
+        escrever('Digite ou cole um link ou endereço antes de verificar.')
+        return
+
+    limpar_resultado()
+    sessao.clear()
+    parar_verificacao.clear()
+
+    botao_diagnostico.configure(state='disabled')
+    botao_verificar.configure(state='disabled')
+    botao_parar.configure(state='normal')
+
+    thread = threading.Thread(
+        target=loop_verificacao,
+        args=(destino,),
+        daemon=True
+    )
+    thread.start()
+
+def gerar_relatorio_txt(nome_arquivo='relatorio_sessao.txt'):
+    if not var_relatorio.get():
+        return None
+    if not sessao:
+        return None
+    with open(nome_arquivo, 'w', encoding='utf-8') as arquivo:
+        arquivo.write('RELATÓRIO DE CONECTIVIDADE\n')
+        arquivo.write('-' * 40 + '\n')
+
+        for destino, ativo, tempo_ms in sessao:
+            if ativo and tempo_ms is not None:
+                linha = f'{destino:<25} | ONLINE | {tempo_ms:.1f} ms\n'
+            else:
+                linha = f'{destino:<25} | OFFLINE | Sem resposta\n'
+            arquivo.write(linha)
+    return nome_arquivo
+
+def loop_verificacao(destino):
+    while not parar_verificacao.is_set():
+        ativo, tempo_ms = monitor.verificar_site(destino)
+        monitor.registrar(destino, ativo, tempo_ms)
+        sessao.append((destino, ativo, tempo_ms))
+
+        if ativo:
+            linha = f'{destino:<15} online, latência: {tempo_ms:.1f} ms'
+        else:
+            linha = f'{destino:<15} não está respondendo'
+
+        janela.after(0, escrever, linha)
+
+        for _ in range(10):
+            if parar_verificacao.is_set():
+                break
+            time.sleep(0.1)
+
+
+
+    janela.after(0, escrever, 'Verificação parada.')
+
+    arquivo_gerado = gerar_relatorio_txt()
+    if arquivo_gerado:
+        janela.after(0, escrever, f'Relatório salvo em: {arquivo_gerado}')
+
+    janela.after(0, lambda: botao_diagnostico.configure(state='normal'))
+    janela.after(0, lambda: botao_verificar.configure(state='normal'))
+    janela.after(0, lambda: botao_parar.configure(state='disabled'))
+    
 botao_diagnostico.configure(command=executar_diagnostico)
+botao_verificar.configure(command=iniciar_verificacao_link)
+botao_parar.configure(command=parar_loop)
 
 janela.mainloop()
 
